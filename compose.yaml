@@ -1,0 +1,175 @@
+name: agendav
+
+x-daemonless:
+  title: "AgenDAV"
+  icon: ":material-calendar:"
+  category: "Productivity"
+  description: "A self-hosted CalDAV web client with a modern Google Calendar-like interface. Ships with an optional built-in Radicale CalDAV server or connects to your own (Radicale, Baikal, Nextcloud, DAViCal), with SQLite, PostgreSQL, MariaDB, or your own database."
+  upstream_url: "https://github.com/agendav/agendav"
+  web_url: "https://github.com/agendav/agendav"
+  upstream_binary: true
+  user: "bsd"
+  mlock: false
+  appjail: true
+  community: ""
+
+  # agendav is the web UI; radicale and any database container stay on the
+  # stack's private network so agendav resolves them by service name.
+  networking:
+    agendav: default
+    "*": private
+
+  hostnames:
+    radicale: RADICALE_HOST
+
+  choices:
+    caldav:
+      label: CalDAV server
+      doc: Where your calendar events and user accounts live. Built-in Radicale works out of the box; pick Your own to connect to an existing CalDAV server.
+      default: radicale
+      options:
+        radicale:
+          label: Built-in Radicale
+          doc: Runs a Radicale CalDAV/CardDAV server alongside AgenDAV and creates an initial login account.
+          ask:
+            - name: RADICALE_USER
+              label: Calendar username
+              default: admin
+            - name: RADICALE_PASSWORD
+              label: Calendar password
+              type: secret
+        external:
+          label: Your own CalDAV server
+          doc: Connect to an existing Radicale, Baikal, Nextcloud, or DAViCal server. No extra CalDAV container runs.
+          drop: [radicale]
+          ask:
+            - name: CALDAV_BASEURL
+              label: CalDAV URL
+            - name: CALDAV_AUTHMETHOD
+              label: Auth method
+              default: basic
+              values:
+                basic: Basic
+                digest: Digest
+            - name: CALDAV_BASEURL_PUBLIC
+              label: Public CalDAV URL (optional)
+    database:
+      kind: database
+      offers: [sqlite, postgres, mariadb, external]
+      default: sqlite
+      env:
+        type: DB_DRIVER
+        host: DB_HOST
+        port: DB_PORT
+        user: DB_USER
+        password: DB_PASSWORD
+        name: DB_NAME
+      types:
+        sqlite: pdo_sqlite
+        postgres: pdo_pgsql
+        mariadb: pdo_mysql
+
+  docs:
+    services:
+      agendav: "CalDAV web calendar UI"
+      radicale: "Built-in CalDAV/CardDAV server (optional)"
+    env:
+      WEB_PORT: "Web UI port"
+      CONFIG_DATA: "Path to store AgenDAV configuration, SQLite database, cache, and logs"
+      RADICALE_DATA: "Path to store Radicale calendars, contacts, and user accounts"
+      PUID: "User ID for the application process"
+      PGID: "Group ID for the application process"
+      TZ: "Timezone for the container and PHP date.timezone"
+      RADICALE_USER:
+        desc: "Initial Radicale login username (Built-in Radicale choice)"
+        optional: true
+      RADICALE_PASSWORD:
+        desc: "Initial Radicale login password (Built-in Radicale choice)"
+        optional: true
+      RADICALE_HOST:
+        desc: "Hostname where AgenDAV reaches built-in Radicale (set automatically by Fjord)"
+        level: advanced
+        optional: true
+      CALDAV_BASEURL:
+        desc: "External CalDAV server URL (e.g. http://radicale:5232/%u/ or https://nextcloud.example.com/remote.php/dav/)"
+        level: options
+        optional: true
+      CALDAV_BASEURL_PUBLIC:
+        desc: "Public CalDAV URL shown to users (defaults to CALDAV_BASEURL)"
+        level: options
+        optional: true
+      CALDAV_AUTHMETHOD:
+        desc: "CalDAV HTTP authentication method: basic or digest"
+        level: options
+        optional: true
+      SITE_TITLE:
+        desc: "Page title shown in the web UI"
+        level: options
+        optional: true
+      DB_DRIVER: "Database driver: pdo_sqlite, pdo_pgsql, or pdo_mysql (Database choice)"
+      DB_HOST: "Database hostname (Database choice)"
+      DB_PORT: "Database port (Database choice)"
+      DB_NAME: "Database name (Database choice)"
+      DB_USER: "Database username (Database choice)"
+      DB_PASSWORD: "Database password (Database choice)"
+      DB_PATH:
+        desc: "SQLite database file path when using SQLite (default: /config/agendav.sqlite)"
+        level: advanced
+      SESSION_HANDLER:
+        desc: "Session storage backend: native (default for SQLite) or pdo (default for PostgreSQL/MariaDB)"
+        level: advanced
+      ORM_CACHE:
+        desc: "Doctrine ORM cache driver: filesystem (default) or redis"
+        level: advanced
+      ORM_CACHE_REDIS_DSN:
+        desc: "Redis DSN when ORM_CACHE=redis (e.g. redis://redis:6379)"
+        level: advanced
+    volumes:
+      /config: "Persistent configuration (settings.php, SQLite database, cache, logs, nginx config)"
+    ports:
+      8080: "Web UI"
+
+services:
+  agendav:
+    image: ghcr.io/daemonless/agendav:latest
+    container_name: agendav
+    restart: unless-stopped
+    depends_on:
+      - radicale
+
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-UTC}
+      - RADICALE_HOST=${RADICALE_HOST:-radicale}
+      - CALDAV_BASEURL=${CALDAV_BASEURL:-}
+      - CALDAV_BASEURL_PUBLIC=${CALDAV_BASEURL_PUBLIC:-}
+      - CALDAV_AUTHMETHOD=${CALDAV_AUTHMETHOD:-basic}
+      # Database (filled by the Database choice; SQLite needs nothing else)
+      - DB_DRIVER=${DB_DRIVER:-}
+      - DB_HOST=${DB_HOST:-}
+      - DB_PORT=${DB_PORT:-}
+      - DB_NAME=${DB_NAME:-}
+      - DB_USER=${DB_USER:-}
+      - DB_PASSWORD=${DB_PASSWORD:-}
+
+    volumes:
+      - ${CONFIG_DATA}:/config
+
+    ports:
+      - "${WEB_PORT}:8080"
+
+  radicale:
+    image: ghcr.io/daemonless/radicale:latest
+    container_name: radicale
+    restart: unless-stopped
+
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-UTC}
+      - RADICALE_USER=${RADICALE_USER:-admin}
+      - RADICALE_PASSWORD=${RADICALE_PASSWORD:-}
+
+    volumes:
+      - ${RADICALE_DATA}:/config
