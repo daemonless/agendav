@@ -74,7 +74,6 @@ x-daemonless:
       agendav: "CalDAV web calendar UI"
       radicale: "Built-in CalDAV/CardDAV server (optional)"
     env:
-      WEB_PORT: "Web UI port"
       CONFIG_DATA: "Path to store AgenDAV configuration, SQLite database, cache, and logs"
       RADICALE_DATA: "Path to store Radicale calendars, contacts, and user accounts"
       PUID: "User ID for the application process"
@@ -157,7 +156,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 
   radicale:
     image: ghcr.io/daemonless/radicale:latest
