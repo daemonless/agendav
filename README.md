@@ -13,7 +13,7 @@ A self-hosted CalDAV web client with a modern Google Calendar-like interface. Sh
 
 | | |
 |---|---|
-| **Port** | ${WEB_PORT} |
+| **Port** | 8080 |
 | **Registry** | `ghcr.io/daemonless/agendav` |
 | **Source** | [https://github.com/agendav/agendav](https://github.com/agendav/agendav) |
 | **Website** | [https://github.com/agendav/agendav](https://github.com/agendav/agendav) |
@@ -54,9 +54,6 @@ Runs a Radicale CalDAV/CardDAV server alongside AgenDAV and creates an initial l
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin
@@ -106,7 +103,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 
   radicale:
     image: ghcr.io/daemonless/radicale:latest
@@ -139,9 +136,6 @@ Runs a Radicale CalDAV/CardDAV server alongside AgenDAV and creates an initial l
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin  # Calendar username
@@ -201,7 +195,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 
   radicale:
     image: ghcr.io/daemonless/radicale:latest
@@ -245,9 +239,6 @@ Runs a Radicale CalDAV/CardDAV server alongside AgenDAV and creates an initial l
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin  # Calendar username
@@ -307,7 +298,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 
   radicale:
     image: ghcr.io/daemonless/radicale:latest
@@ -350,9 +341,6 @@ Runs a Radicale CalDAV/CardDAV server alongside AgenDAV and creates an initial l
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin  # Calendar username
@@ -410,7 +398,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 
   radicale:
     image: ghcr.io/daemonless/radicale:latest
@@ -443,9 +431,6 @@ Connect to an existing Radicale, Baikal, Nextcloud, or DAViCal server. No extra 
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin
@@ -496,7 +481,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 ```
 
 Then run `podman-compose up -d`.
@@ -514,9 +499,6 @@ Connect to an existing Radicale, Baikal, Nextcloud, or DAViCal server. No extra 
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin
@@ -574,7 +556,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 
   postgres:
     image: ghcr.io/daemonless/postgres:17
@@ -604,9 +586,6 @@ Connect to an existing Radicale, Baikal, Nextcloud, or DAViCal server. No extra 
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin
@@ -664,7 +643,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 
   mariadb:
     image: ghcr.io/daemonless/mariadb:11.4
@@ -693,9 +672,6 @@ Connect to an existing Radicale, Baikal, Nextcloud, or DAViCal server. No extra 
 # Where data lives on the host
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
-
-# Published port
-WEB_PORT=8080
 
 # Built-in Radicale CalDAV account (used when CalDAV server = Built-in Radicale)
 RADICALE_USER=admin
@@ -751,7 +727,7 @@ services:
       - ${CONFIG_DATA}:/config
 
     ports:
-      - "${WEB_PORT}:8080"
+      - "8080:8080"
 ```
 
 Then run `podman-compose up -d`.
@@ -779,7 +755,6 @@ DB_PORT=
 DB_NAME=
 DB_USER=
 DB_PASSWORD=<DB_PASSWORD>
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -799,7 +774,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -816,7 +791,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -863,7 +837,6 @@ DB_PORT=5432
 DB_NAME=agendav
 DB_USER=agendav
 DB_PASSWORD=
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -884,7 +857,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -901,7 +874,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -981,7 +953,6 @@ DB_PORT=3306
 DB_NAME=agendav
 DB_USER=agendav
 DB_PASSWORD=
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -1002,7 +973,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -1019,7 +990,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -1082,7 +1052,6 @@ DB_PORT=
 DB_NAME=
 DB_USER=
 DB_PASSWORD=
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -1102,7 +1071,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -1119,7 +1088,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -1166,7 +1134,6 @@ DB_PORT=
 DB_NAME=
 DB_USER=
 DB_PASSWORD=<DB_PASSWORD>
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -1186,7 +1153,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -1203,7 +1170,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -1250,7 +1216,6 @@ DB_PORT=5432
 DB_NAME=agendav
 DB_USER=agendav
 DB_PASSWORD=
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -1271,7 +1236,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -1288,7 +1253,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -1368,7 +1332,6 @@ DB_PORT=3306
 DB_NAME=agendav
 DB_USER=agendav
 DB_PASSWORD=
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -1389,7 +1352,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -1406,7 +1369,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -1469,7 +1431,6 @@ DB_PORT=
 DB_NAME=
 DB_USER=
 DB_PASSWORD=
-WEB_PORT=8080
 CONFIG_DATA=/containers/agendav/config
 RADICALE_DATA=/containers/agendav/radicale
 RADICALE_USER=admin
@@ -1489,7 +1450,7 @@ services:
     name: agendav
     options:
       - container: 'args:--pull'
-      - expose: '${WEB_PORT}:8080 proto:tcp'
+      - expose: '8080:8080 proto:tcp'
     oci:
       user: root
       environment:
@@ -1506,7 +1467,6 @@ services:
         - DB_NAME: !ENV '${DB_NAME}'
         - DB_USER: !ENV '${DB_USER}'
         - DB_PASSWORD: !ENV '${DB_PASSWORD}'
-        - WEB_PORT: !ENV '${WEB_PORT}'
         - CONFIG_DATA: !ENV '${CONFIG_DATA}'
         - RADICALE_DATA: !ENV '${RADICALE_DATA}'
         - RADICALE_USER: !ENV '${RADICALE_USER}'
@@ -1531,7 +1491,7 @@ OPTION from=ghcr.io/daemonless/agendav:${tag}
 ```
 
 Save the files above, then run `appjail-director up`.
-Open `http://<server>:${WEB_PORT}` from another machine (the server's own browser can't use a published port).
+Open `http://<server>:8080` from another machine (the server's own browser can't use a published port).
 
 ## Parameters
 
@@ -1552,7 +1512,6 @@ Open `http://<server>:${WEB_PORT}` from another machine (the server's own browse
 | `DB_NAME` | `` | Database name (Database choice) |
 | `DB_USER` | `` | Database username (Database choice) |
 | `DB_PASSWORD` | `<DB_PASSWORD>` | Database password (Database choice) |
-| `WEB_PORT` | `8080` | Web UI port |
 | `CONFIG_DATA` | `/containers/agendav/config` | Path to store AgenDAV configuration, SQLite database, cache, and logs |
 | `RADICALE_DATA` | `/containers/agendav/radicale` | Path to store Radicale calendars, contacts, and user accounts |
 | `RADICALE_USER` | `admin` | Initial Radicale login username (Built-in Radicale choice) |
