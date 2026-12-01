@@ -1,0 +1,138 @@
+#!/bin/sh
+# Initialize AgenDAV
+
+PUID=${PUID:-1000}
+PGID=${PGID:-1000}
+TZ=${TZ:-UTC}
+
+APP_DIR=/app/agendav
+
+echo "-------------------------------------"
+echo "UID/GID: $PUID/$PGID"
+echo "-------------------------------------"
+
+# Configure PHP timezone, sessions, and harden defaults
+mkdir -p /usr/local/etc/php
+cat > /usr/local/etc/php/99-agendav.ini << EOF
+date.timezone = ${TZ}
+expose_php = Off
+session.save_path = /config/var/sessions
+EOF
+
+# Create persistent config and runtime directories
+mkdir -p \
+    /config/var/log \
+    /config/var/cache/twig \
+    /config/var/cache/doctrine \
+    /config/var/sessions \
+    /config/log/nginx \
+    /config/nginx \
+    /var/log/nginx \
+    /var/run
+
+# Symlink /app/agendav/var -> /config/var
+if [ -e "$APP_DIR/var" ] && [ ! -L "$APP_DIR/var" ]; then
+    rm -rf "$APP_DIR/var"
+fi
+if [ ! -L "$APP_DIR/var" ]; then
+    ln -sf /config/var "$APP_DIR/var"
+fi
+
+# Copy default nginx configs on first run
+if [ ! -f /config/nginx/site.conf ]; then
+    cp /defaults/site.conf /config/nginx/site.conf
+fi
+if [ ! -f /config/nginx/nginx.conf ]; then
+    cp /defaults/nginx.conf /config/nginx/nginx.conf
+fi
+ln -sf /config/nginx/nginx.conf /usr/local/etc/nginx/nginx.conf
+
+touch /config/log/nginx/access.log /config/log/nginx/error.log
+
+# Generate /config/settings.php on first run (never overwrite user-managed settings.php)
+if [ ! -f /config/settings.php ]; then
+    CSRF_SECRET=$(/usr/local/bin/php -r 'echo bin2hex(random_bytes(32));')
+    cat > /config/settings.php << EOF
+<?php
+/**
+ * AgenDAV instance configuration (generated on first start).
+ *
+ * This file is persisted at /config/settings.php. You may either configure
+ * AgenDAV via container environment variables (read below) or replace/edit
+ * this file directly with your own settings (see default.settings.php for
+ * all available options).
+ */
+
+\$dbDriver = getenv('DB_DRIVER') ?: 'pdo_sqlite';
+
+if (\$dbDriver === 'pdo_sqlite') {
+    \$dbOptions = [
+        'driver' => 'pdo_sqlite',
+        'path'   => getenv('DB_PATH') ?: '/config/agendav.sqlite',
+    ];
+} else {
+    \$defaultPort = (\$dbDriver === 'pdo_pgsql') ? 5432 : 3306;
+    \$dbOptions = [
+        'driver'   => \$dbDriver,
+        'host'     => getenv('DB_HOST') ?: 'localhost',
+        'port'     => (int) (getenv('DB_PORT') ?: \$defaultPort),
+        'dbname'   => getenv('DB_NAME') ?: 'agendav',
+        'user'     => getenv('DB_USER') ?: 'agendav',
+        'password' => getenv('DB_PASSWORD') ?: '',
+    ];
+    if (\$dbDriver === 'pdo_mysql') {
+        \$dbOptions['charset'] = 'utf8mb4';
+    }
+}
+
+\$radicaleHost = getenv('RADICALE_HOST') ?: 'radicale';
+\$caldavBase = getenv('CALDAV_BASEURL') ?: "http://{\$radicaleHost}:5232/%u/";
+\$caldavPublic = getenv('CALDAV_BASEURL_PUBLIC') ?: \$caldavBase;
+\$defaultSessionHandler = (\$dbDriver === 'pdo_sqlite') ? 'native' : 'pdo';
+
+return [
+    'site.title' => getenv('SITE_TITLE') ?: 'AgenDAV',
+
+    // Auto-generated per-installation CSRF secret (persisted here)
+    'csrf.secret' => '${CSRF_SECRET}',
+
+    // Database (SQLite by default; set DB_DRIVER=pdo_pgsql or pdo_mysql for external DB)
+    'db.options' => \$dbOptions,
+
+    // CalDAV server
+    'caldav.baseurl' => \$caldavBase,
+    'caldav.baseurl.public' => \$caldavPublic,
+    'caldav.authmethod' => getenv('CALDAV_AUTHMETHOD') ?: 'basic',
+
+    // Locale defaults
+    'defaults.timezone' => getenv('TZ') ?: 'UTC',
+
+    // Logs, sessions (native file sessions for SQLite, PDO for Postgres/MySQL), and ORM cache
+    'log.file' => 'php://stderr',
+    'session.handler' => getenv('SESSION_HANDLER') ?: \$defaultSessionHandler,
+    'orm.cache' => getenv('ORM_CACHE') ?: 'filesystem',
+    'orm.cache.redis.dsn' => getenv('ORM_CACHE_REDIS_DSN') ?: 'redis://localhost:6379',
+];
+EOF
+    echo "[agendav] Generated default /config/settings.php"
+fi
+
+# Symlink /app/agendav/config/settings.php -> /config/settings.php
+if [ -e "$APP_DIR/config/settings.php" ] && [ ! -L "$APP_DIR/config/settings.php" ]; then
+    rm -f "$APP_DIR/config/settings.php"
+fi
+if [ ! -L "$APP_DIR/config/settings.php" ]; then
+    ln -sf /config/settings.php "$APP_DIR/config/settings.php"
+fi
+
+# Ensure ownership & permissions before running migrations
+chown -R bsd:bsd /config "$APP_DIR"
+chmod 640 /config/settings.php
+
+# Run Doctrine database migrations (creates SQLite DB or updates external DB schema)
+echo "[agendav] Running database migrations..."
+if ! dsu bsd /usr/local/bin/php "$APP_DIR/bin/agendavcli" migrations:migrate --no-interaction; then
+    echo "[agendav] WARNING: database migration failed (check DB_* settings or external database reachability)" >&2
+fi
+
+echo "[agendav] Initialization complete"
