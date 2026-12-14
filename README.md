@@ -18,19 +18,8 @@ A self-hosted CalDAV web client with a modern Google Calendar-like interface. Sh
 | **Source** | [https://github.com/agendav/agendav](https://github.com/agendav/agendav) |
 | **Website** | [https://github.com/agendav/agendav](https://github.com/agendav/agendav) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
-
-## Parts
-
-| Service | Image | Role | |
-|---|---|---|---|
-| **agendav** | `ghcr.io/daemonless/agendav:latest` | CalDAV web calendar UI | [docs](https://github.com/daemonless/agendav) |
-| **radicale** | `ghcr.io/daemonless/radicale:latest` | Built-in CalDAV/CardDAV server (optional) | [docs](https://github.com/daemonless/radicale) |
-
 ## Prerequisites
+
 Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
 
 ## Deployment
@@ -1491,7 +1480,22 @@ OPTION from=ghcr.io/daemonless/agendav:${tag}
 ```
 
 Save the files above, then run `appjail-director up`.
+
+### Fjord
+
+Install and manage **AgenDAV** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install agendav
+```
 Open `http://<server>:8080` from another machine (the server's own browser can't use a published port).
+
+## Parts
+
+| Service | Image | Role | |
+|---|---|---|---|
+| **agendav** | `ghcr.io/daemonless/agendav:latest` | CalDAV web calendar UI | [docs](https://github.com/daemonless/agendav) |
+| **radicale** | `ghcr.io/daemonless/radicale:latest` | Built-in CalDAV/CardDAV server (optional) | [docs](https://github.com/daemonless/radicale) |
 
 ## Parameters
 
@@ -1533,6 +1537,11 @@ Open `http://<server>:8080` from another machine (the server's own browser can't
 | Port | Protocol | Description |
 |------|----------|-------------|
 | `8080` | TCP | Web UI |
+
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
