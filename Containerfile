@@ -61,7 +61,7 @@ RUN --mount=type=secret,id=github_token \
     tar -xzf /tmp/agendav.tar.gz -C /app/agendav --strip-components=1 && \
     rm -rf /tmp/agendav.tar.gz /app/agendav/tests /app/agendav/docker /app/agendav/docs && \
     sed -i '' '1s|^#!/usr/bin/php|#!/usr/local/bin/php|' /app/agendav/bin/agendavcli && \
-    sed -i '' "s|'cookie_secure' => true|'cookie_secure' => 'auto'|" /app/agendav/config/prod.php && \
+    sed -i '' "s|'cookie_secure' => !\$isDevelopment|'cookie_secure' => 'auto'|" /app/agendav/config/default.settings.php && \
     test -f /app/agendav/public/index.php || { echo "ERROR: AgenDAV extraction incomplete (missing public/index.php)" >&2; exit 1; } && \
     test -f /app/agendav/vendor/autoload.php || { echo "ERROR: AgenDAV extraction incomplete (missing vendor/autoload.php)" >&2; exit 1; } && \
     echo "${APP_VER}" > /app/version
