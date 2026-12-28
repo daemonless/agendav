@@ -12,6 +12,10 @@ x-daemonless:
   mlock: false
   appjail: true
   community: ""
+  login:
+    user: "${RADICALE_USER:-admin}"
+    password: "${RADICALE_PASSWORD}"
+    note: "Used when built-in Radicale is selected."
 
   # agendav is the web UI; radicale and any database container stay on the
   # stack's private network so agendav resolves them by service name.
