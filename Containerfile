@@ -26,7 +26,7 @@ LABEL org.opencontainers.image.title="AgenDAV" \
       org.opencontainers.image.licenses="GPL-3.0-or-later" \
       org.opencontainers.image.vendor="daemonless" \
       org.opencontainers.image.authors="daemonless" \
-      io.daemonless.category="Productivity" \
+      io.daemonless.category="Productivity & Docs" \
       io.daemonless.port="8080" \
       io.daemonless.volumes="/config" \
       io.daemonless.upstream-mode="source" \
@@ -50,10 +50,9 @@ RUN pkg-slim enable && \
 
 # Fetch pre-built AgenDAV release tarball (includes vendor/ and compiled assets)
 RUN --mount=type=secret,id=github_token \
-    TOKEN=$(cat /run/secrets/github_token 2>/dev/null | tr -d '[:space:]' || true) && \
-    APP_VER="${APP_VERSION:-$(HTTP_AUTH="${TOKEN:+basic:*:x-access-token:$TOKEN}" fetch -qo - "${UPSTREAM_URL}" 2>/dev/null | jq -r "${UPSTREAM_JQ}")}" && \
+    APP_VER="${APP_VERSION:-$(daemonless fetch --jq "${UPSTREAM_JQ}" "${UPSTREAM_URL}")}" && \
     if [ -z "$APP_VER" ] || [ "$APP_VER" = "null" ]; then \
-        echo "ERROR: could not resolve AgenDAV version from API (github_token bytes: $(printf %s "$TOKEN" | wc -c | tr -d ' '))" >&2; exit 1; \
+        echo "ERROR: could not resolve AgenDAV version from API" >&2; exit 1; \
     fi && \
     echo "Installing AgenDAV ${APP_VER}" && \
     mkdir -p /app/agendav && \
