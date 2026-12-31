@@ -3,7 +3,7 @@ name: agendav
 x-daemonless:
   title: "AgenDAV"
   icon: ":material-calendar:"
-  category: "Productivity"
+  category: "Productivity & Docs"
   description: "A self-hosted CalDAV web client with a modern Google Calendar-like interface. Ships with an optional built-in Radicale CalDAV server or connects to your own (Radicale, Baikal, Nextcloud, DAViCal), with SQLite, PostgreSQL, MariaDB, or your own database."
   upstream_url: "https://github.com/agendav/agendav"
   web_url: "https://github.com/agendav/agendav"
